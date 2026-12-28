@@ -1,0 +1,3 @@
+<?php
+require __DIR__.'/module.php';
+render_module($pdo, 'PKL / Prakerin', 'internships', ['student_name' => ['label' => 'Nama Siswa', 'type' => 'text', 'required' => true], 'company' => ['label' => 'Nama Industri', 'type' => 'text', 'required' => true], 'supervisor' => ['label' => 'Pembimbing', 'type' => 'text', 'required' => false], 'start_date' => ['label' => 'Tanggal Mulai', 'type' => 'date', 'required' => false], 'end_date' => ['label' => 'Tanggal Selesai', 'type' => 'date', 'required' => false], 'status' => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['Persiapan' => 'Persiapan', 'Berjalan' => 'Berjalan', 'Selesai' => 'Selesai']]]);
