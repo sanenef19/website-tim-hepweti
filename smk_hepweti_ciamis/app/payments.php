@@ -1,0 +1,3 @@
+<?php
+require __DIR__.'/module.php';
+render_module($pdo, 'Keuangan / SPP', 'payments', ['student_name' => ['label' => 'Nama Siswa', 'type' => 'text', 'required' => true], 'period' => ['label' => 'Bulan / Periode', 'type' => 'text', 'required' => true], 'amount' => ['label' => 'Jumlah (Rp)', 'type' => 'number', 'required' => true], 'paid_at' => ['label' => 'Tanggal Bayar', 'type' => 'date', 'required' => false], 'status' => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['Belum Lunas' => 'Belum Lunas', 'Lunas' => 'Lunas']], 'notes' => ['label' => 'Catatan', 'type' => 'text', 'required' => false]]);

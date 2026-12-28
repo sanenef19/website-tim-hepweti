@@ -1,0 +1,35 @@
+<?php
+page_title('Dashboard');
+$stats = [];
+foreach ([
+ 'Siswa'=>['students','id'],
+ 'Guru'=>['teachers','id'],
+ 'Kelas'=>['classes','id'],
+ 'Jurusan'=>['majors','id']
+] as $label=>$cfg) {
+ try { $stats[$label]=(int)$pdo->query("SELECT COUNT(*) FROM {$cfg[0]}")->fetchColumn(); } catch(Throwable $e) {$stats[$label]=0;}
+}
+$recent = $pdo->query("SELECT name,email,role,created_at FROM users ORDER BY id DESC LIMIT 5")->fetchAll();
+?>
+<div class="welcome-panel"><div><span class="pill">TAHUN PELAJARAN <?=date('Y')?> / <?=date('Y')+1?></span><h2>Selamat datang, <?=e(current_user()['name'])?> 👋</h2><p>Kelola aktivitas akademik SMK HEPWETI CIAMIS dari satu tempat.</p></div><div class="welcome-art"><i class="bi bi-mortarboard"></i></div></div>
+<div class="row g-3 mt-1">
+<?php foreach ($stats as $label=>$value): ?>
+<div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-number"><?=number_format($value)?></div><div class="stat-label">Total <?=e($label)?></div></div></div>
+<?php endforeach; ?>
+</div>
+<div class="row g-3 mt-1">
+<div class="col-xl-7"><div class="panel h-100"><div class="panel-heading"><div><h5>Aktivitas Sistem</h5><small>Ringkasan pengguna terbaru</small></div><i class="bi bi-activity"></i></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Bergabung</th></tr></thead><tbody>
+<?php foreach($recent as $r): ?><tr><td class="fw-semibold"><?=e($r['name'])?></td><td><?=e($r['email'])?></td><td><span class="role-chip"><?=e($r['role'])?></span></td><td><?=e(date('d/m/Y',strtotime($r['created_at'])))?></td></tr><?php endforeach; ?>
+<?php if(!$recent): ?><tr><td colspan="4" class="text-muted text-center">Belum ada data pengguna.</td></tr><?php endif; ?>
+</tbody></table></div></div></div>
+<div class="col-xl-5"><div class="panel h-100"><div class="panel-heading"><div><h5>Akses Cepat</h5><small>Menu yang sering digunakan</small></div><i class="bi bi-lightning-charge"></i></div>
+<div class="quick-grid">
+<a href="<?=e(url('students'))?>"><i class="bi bi-person-lines-fill"></i><span>Data Siswa</span></a>
+<a href="<?=e(url('attendance'))?>"><i class="bi bi-calendar-check"></i><span>Absensi</span></a>
+<a href="<?=e(url('grades'))?>"><i class="bi bi-journal-check"></i><span>Nilai</span></a>
+<a href="<?=e(url('payments'))?>"><i class="bi bi-wallet2"></i><span>SPP</span></a>
+<a href="<?=e(url('elearning'))?>"><i class="bi bi-laptop"></i><span>E-learning</span></a>
+<a href="<?=e(url('reports'))?>"><i class="bi bi-file-pdf"></i><span>Laporan</span></a>
+</div></div></div></div>
+<?php layout_footer(); ?>

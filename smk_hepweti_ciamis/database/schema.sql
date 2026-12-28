@@ -1,0 +1,94 @@
+CREATE DATABASE IF NOT EXISTS db_smk_hepweti CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE db_smk_hepweti;
+
+CREATE TABLE users (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(120) NOT NULL,
+ email VARCHAR(160) NOT NULL UNIQUE,
+ password VARCHAR(255) NOT NULL,
+ role ENUM('admin','guru','siswa') NOT NULL DEFAULT 'siswa',
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE majors (
+ id INT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(20) NOT NULL UNIQUE,
+ name VARCHAR(150) NOT NULL, description TEXT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE classes (
+ id INT AUTO_INCREMENT PRIMARY KEY, class_name VARCHAR(50) NOT NULL,
+ grade VARCHAR(5) NOT NULL, major VARCHAR(100) NULL, homeroom_teacher VARCHAR(120) NULL,
+ academic_year VARCHAR(20) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE students (
+ id INT AUTO_INCREMENT PRIMARY KEY, nis VARCHAR(30) NOT NULL UNIQUE,
+ name VARCHAR(150) NOT NULL, gender ENUM('L','P') NOT NULL, class_name VARCHAR(50) NULL,
+ major VARCHAR(100) NULL, phone VARCHAR(30) NULL, address TEXT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE teachers (
+ id INT AUTO_INCREMENT PRIMARY KEY, nip VARCHAR(40) NULL, name VARCHAR(150) NOT NULL,
+ subject VARCHAR(120) NULL, phone VARCHAR(30) NULL, email VARCHAR(160) NULL, photo_path VARCHAR(255) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE attendance (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_name VARCHAR(150) NOT NULL,
+ attendance_date DATE NOT NULL, status ENUM('Hadir','Izin','Sakit','Alpa') NOT NULL,
+ note VARCHAR(255) NULL, created_by INT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uniq_attendance (student_name,attendance_date),
+ CONSTRAINT fk_attendance_user FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE grades (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_name VARCHAR(150) NOT NULL,
+ subject VARCHAR(150) NOT NULL, semester ENUM('Ganjil','Genap') NOT NULL,
+ score DECIMAL(5,2) NOT NULL, teacher_name VARCHAR(150) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE internships (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_name VARCHAR(150) NOT NULL,
+ company VARCHAR(180) NOT NULL, supervisor VARCHAR(150) NULL,
+ start_date DATE NULL, end_date DATE NULL,
+ status ENUM('Persiapan','Berjalan','Selesai') NOT NULL DEFAULT 'Persiapan',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE payments (
+ id INT AUTO_INCREMENT PRIMARY KEY, student_name VARCHAR(150) NOT NULL,
+ period VARCHAR(40) NOT NULL, amount DECIMAL(12,2) NOT NULL,
+ paid_at DATE NULL, status ENUM('Belum Lunas','Lunas') NOT NULL DEFAULT 'Belum Lunas',
+ notes VARCHAR(255) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE library_books (
+ id INT AUTO_INCREMENT PRIMARY KEY, book_code VARCHAR(40) NOT NULL UNIQUE,
+ title VARCHAR(200) NOT NULL, author VARCHAR(150) NULL, publisher VARCHAR(150) NULL,
+ stock INT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE learning_materials (
+ id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(200) NOT NULL,
+ subject VARCHAR(150) NOT NULL, teacher_name VARCHAR(150) NULL,
+ class_name VARCHAR(50) NULL, material_url VARCHAR(500) NULL, description TEXT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE applicants (
+ id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(150) NOT NULL, nisn VARCHAR(30) NOT NULL,
+ gender ENUM('L','P') NOT NULL, origin_school VARCHAR(180) NOT NULL,
+ phone VARCHAR(30) NOT NULL, major_choice VARCHAR(150) NOT NULL,
+ status VARCHAR(40) NOT NULL DEFAULT 'Menunggu', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE audit_logs (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id INT NULL, action VARCHAR(50) NOT NULL,
+ detail VARCHAR(255) NULL, ip_address VARCHAR(45) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_audit_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE school_profile (
+ id TINYINT PRIMARY KEY,
+ vision TEXT NOT NULL,
+ mission TEXT NOT NULL,
+ photo_path VARCHAR(255) NOT NULL DEFAULT 'image/tentang.webp',
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Akun awal: admin@hepweti.sch.id / password: password
+-- Ganti password segera setelah login. Hash di bawah adalah hash password "password".
+INSERT INTO users(name,email,password,role) VALUES
+('Administrator SMK HEPWETI','admin@hepweti.sch.id',
+'$2y$12$7PtM68A1J0/et1oyTMKQeeaCLMarcFQFZG5VgjCHoB9nsyYs/LzCi','admin');
